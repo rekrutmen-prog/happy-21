@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Sandra — 21st Birthday Pixel Scrollytelling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-pixel: "Press Start 2P", monospace;
+      --font-story: "VT323", monospace;
+      --cream: #fbf2db;
+      --cream-shade: #ead7b0;
+      --wood-dark: #3b2618;
+      --wood-mid: #6e472b;
+      --wood-light: #9e6b43;
+      --ink: #2b1d12;
+      --berry: #c94a63;
+      --berry-dark: #8f2d41;
+      --leaf: #5ea347;
+      --leaf-dark: #386b29;
+      --gold: #f5c85b;
+      --night-bg: #080b18;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--night-bg);
+      color: #fff9ea;
+      font-family: var(--font-story);
+      overflow-x: clip;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    #stage-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+      background-color: var(--night-bg);
+    }
+
+    #pixelStageCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    #scroll-track {
+      position: relative;
+      width: 100%;
+      height: 1000vh;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .pixel-box {
+      background-color: var(--cream);
+      color: var(--ink);
+      border: 4px solid var(--wood-dark);
+      box-shadow:
+        inset 0 0 0 4px var(--wood-light),
+        inset 0 0 0 8px var(--cream-shade),
+        0 6px 0 0 rgba(20, 12, 8, 0.72);
+      border-radius: 4px;
+    }
+
+    .pixel-btn {
+      font-family: var(--font-pixel);
+      font-size: clamp(0.56rem, 1.3vw, 0.72rem);
+      line-height: 1.4;
+      letter-spacing: 0.03em;
+      padding: 11px 14px;
+      border: 3px solid var(--wood-dark);
+      background-color: var(--gold);
+      color: var(--wood-dark);
+      box-shadow:
+        inset 0 -4px 0 0 #d49b2f,
+        inset 0 3px 0 0 #fff2b2,
+        0 4px 0 0 var(--wood-dark);
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      pointer-events: auto;
+      transition: transform 0.08s steps(2), box-shadow 0.08s steps(2);
+    }
+
+    .pixel-btn:hover {
+      background-color: #ffd773;
+    }
+
+    .pixel-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 -2px 0 0 #d49b2f,
+        inset 0 2px 0 0 #fff2b2,
+        0 1px 0 0 var(--wood-dark);
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .pixel-btn.primary {
+      background-color: var(--berry);
+      color: #fff8f2;
+      box-shadow:
+        inset 0 -4px 0 0 var(--berry-dark),
+        inset 0 3px 0 0 #f28ba0,
+        0 4px 0 0 var(--wood-dark);
+    }
+
+    .pixel-btn.primary:hover {
+      background-color: #db5872;
+    }
+
+    .pixel-btn.leaf {
+      background-color: var(--leaf);
+      color: #f9fff2;
+      box-shadow:
+        inset 0 -4px 0 0 var(--leaf-dark),
+        inset 0 3px 0 0 #9be07b,
+        0 4px 0 0 var(--wood-dark);
+    }
+
+    .pixel-btn.leaf:hover {
+      background-color: #6cb852;
+    }
+
+    .pixel-btn.secondary {
+      background-color: var(--cream);
+      color: var(--wood-dark);
+      box-shadow:
+        inset 0 -4px 0 0 #d2bc93,
+        inset 0 3px 0 0 #ffffff,
+        0 4px 0 0 var(--wood-dark);
+    }
+
+    .pixel-btn.active-option {
+      background-color: var(--gold);
+      color: var(--wood-dark);
+      box-shadow:
+        inset 0 -4px 0 0 #d49b2f,
+        inset 0 3px 0 0 #fff2b2,
+        0 4px 0 0 var(--wood-dark);
+    }
+
+    .bgm-hud {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background-color: var(--wood-dark);
+      border: 3px solid var(--cream);
+      box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.55);
+      border-radius: 4px;
+    }
+
+    .bgm-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 0;
+      color: var(--cream);
+      font-family: var(--font-pixel);
+      font-size: 0.56rem;
+      cursor: pointer;
+      padding: 4px 2px;
+      letter-spacing: 0.03em;
+    }
+
+    .bgm-volume {
+      width: 58px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .story-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: clamp(54px, 9vh, 84px) clamp(14px, 4vw, 32px) 0;
+    }
+
+    .story-card {
+      position: absolute;
+      width: min(92vw, 700px);
+      text-align: center;
+      padding: 14px 18px;
+      opacity: 0;
+      transform: translateY(8px);
+      border-radius: 4px;
+      will-change: opacity, transform;
+    }
+
+    .story-card.night-box {
+      background-color: rgba(12, 16, 34, 0.88);
+      color: #fff9e8;
+      border: 3px solid #cfe2ff;
+      box-shadow:
+        inset 0 0 0 3px #2e426b,
+        0 5px 0 0 rgba(0, 0, 0, 0.65);
+    }
+
+    .story-card.day-box {
+      background-color: rgba(251, 242, 219, 0.94);
+      color: var(--ink);
+      border: 3px solid var(--wood-dark);
+      box-shadow:
+        inset 0 0 0 3px var(--wood-light),
+        0 5px 0 0 rgba(43, 29, 18, 0.45);
+    }
+
+    .story-card.is-date {
+      margin-top: 18vh;
+      padding: 20px 24px;
+    }
+
+    .story-card.is-date .story-text {
+      font-family: var(--font-pixel);
+      font-size: clamp(0.95rem, 2.5vw, 1.45rem);
+      line-height: 1.6;
+      letter-spacing: 0.04em;
+    }
+
+    .story-text {
+      font-family: var(--font-story);
+      font-size: clamp(1.36rem, 3vw, 2.02rem);
+      line-height: 1.24;
+      letter-spacing: 0.015em;
+    }
+
+    .story-card.compact .story-text {
+      font-size: clamp(1.18rem, 2.4vw, 1.64rem);
+      line-height: 1.19;
+    }
+
+    .envelope-cta {
+      position: fixed;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .envelope-cta.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .envelope-sprite {
+      width: 96px;
+      height: 68px;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 0 rgba(35, 22, 12, 0.55));
+      animation: pixelBob 0.85s steps(2) infinite;
+    }
+
+    .click-me-badge {
+      font-family: var(--font-pixel);
+      font-size: 0.68rem;
+      padding: 8px 14px;
+      background-color: var(--cream);
+      color: var(--wood-dark);
+      border: 3px solid var(--wood-dark);
+      box-shadow: 0 4px 0 0 var(--wood-dark);
+      border-radius: 4px;
+      animation: pixelBob 0.85s steps(2) infinite reverse;
+    }
+
+    @keyframes pixelBob {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      z-index: 40;
+      width: min(94vw, 620px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      background-color: rgba(24, 18, 14, 0.86);
+      border: 3px solid var(--cream);
+      box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.55);
+      border-radius: 4px;
+    }
+
+    .nav-step-btn {
+      font-family: var(--font-pixel);
+      font-size: 0.62rem;
+      padding: 7px 9px;
+      background-color: var(--cream);
+      color: var(--wood-dark);
+      border: 2px solid var(--wood-dark);
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nav-step-btn:hover {
+      background-color: var(--gold);
+    }
+
+    .scrubber-range {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+      height: 10px;
+    }
+
+    .scene-readout {
+      font-family: var(--font-pixel);
+      font-size: 0.52rem;
+      color: var(--gold);
+      min-width: 44px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .letter-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background-color: rgba(12, 10, 22, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      overflow-y: auto;
+    }
+
+    .letter-modal.open {
+      display: flex;
+    }
+
+    .letter-shell {
+      width: min(94vw, 550px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pixel-flap-stage {
+      position: relative;
+      width: 156px;
+      height: 92px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .pixel-env-body {
+      position: relative;
+      width: 144px;
+      height: 76px;
+      background-color: #f4e3bd;
+      border: 4px solid var(--wood-dark);
+      box-shadow: inset 0 -6px 0 0 #d9be8c;
+    }
+
+    .pixel-env-flap {
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      width: 144px;
+      height: 44px;
+      background-color: #fff4d8;
+      border: 4px solid var(--wood-dark);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transform: scaleY(1);
+      transition: transform 0.36s steps(4);
+    }
+
+    .letter-modal.flap-opened .pixel-env-flap {
+      transform: scaleY(-0.82);
+    }
+
+    .pixel-env-heart {
+      position: absolute;
+      left: 50%;
+      top: 28px;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 18px;
+      background-color: var(--berry);
+      border: 2px solid var(--wood-dark);
+      transition: opacity 0.2s steps(2);
+    }
+
+    .letter-modal.flap-opened .pixel-env-heart {
+      opacity: 0;
+    }
+
+    .letter-card {
+      width: 100%;
+      padding: clamp(20px, 4vw, 32px);
+      transform: translateY(14px);
+      opacity: 0;
+      transition: transform 0.28s steps(4), opacity 0.28s steps(4);
+    }
+
+    .letter-modal.letter-shown .letter-card {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .letter-kicker {
+      font-family: var(--font-pixel);
+      font-size: 0.56rem;
+      color: var(--berry);
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .letter-heading {
+      font-family: var(--font-pixel);
+      font-size: clamp(0.95rem, 2.8vw, 1.32rem);
+      line-height: 1.5;
+      color: var(--wood-dark);
+      margin-bottom: 14px;
+    }
+
+    .letter-copy {
+      font-family: var(--font-story);
+      font-size: clamp(1.36rem, 3vw, 1.72rem);
+      line-height: 1.28;
+      color: var(--ink);
+      white-space: pre-line;
+    }
+
+    .letter-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 3px dashed #c4a678;
+    }
+
+    .booth-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      background-color: rgba(18, 14, 28, 0.94);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: var(--cream);
+      overflow-y: auto;
+      padding: 58px 14px 28px;
+    }
+
+    .booth-modal.open {
+      display: block;
+    }
+
+    .booth-container {
+      width: min(100%, 1040px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .booth-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+    }
+
+    .booth-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(0.74rem, 2vw, 1.02rem);
+      color: var(--wood-dark);
+    }
+
+    .booth-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .booth-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .booth-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .camera-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-color: #120f1a;
+      border: 4px solid var(--wood-dark);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+    }
+
+    #cameraVideo,
+    #fallbackCamCanvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #cameraVideo.mirrored {
+      transform: scaleX(-1);
+    }
+
+    #fallbackCamCanvas {
+      display: none;
+      image-rendering: pixelated;
+    }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: rgba(16, 11, 22, 0.36);
+      pointer-events: none;
+    }
+
+    .countdown-overlay.active {
+      display: flex;
+    }
+
+    .countdown-num {
+      font-family: var(--font-pixel);
+      font-size: clamp(2.8rem, 8vw, 4.6rem);
+      color: var(--gold);
+      text-shadow: 0 6px 0 var(--wood-dark);
+    }
+
+    .countdown-slot-label {
+      font-family: var(--font-pixel);
+      font-size: 0.64rem;
+      color: #fff8ea;
+      background-color: var(--wood-dark);
+      padding: 6px 10px;
+      border: 2px solid var(--cream);
+    }
+
+    .shutter-flash {
+      position: absolute;
+      inset: 0;
+      background-color: #fffdf5;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .shutter-flash.flash {
+      opacity: 0.95;
+    }
+
+    .booth-status {
+      font-family: var(--font-story);
+      font-size: 1.3rem;
+      color: var(--wood-dark);
+      background-color: #f3e4c3;
+      border: 2px solid var(--wood-light);
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .option-group-label {
+      font-family: var(--font-pixel);
+      font-size: 0.52rem;
+      color: var(--wood-dark);
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    .strip-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #stripCanvas {
+      width: min(100%, 260px);
+      height: auto;
+      border: 4px solid var(--wood-dark);
+      box-shadow: 0 6px 0 0 rgba(20, 12, 8, 0.55);
+      background-color: #fbf2db;
+      display: block;
+      border-radius: 4px;
+    }
+
+    .retake-slots-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .retake-slots-row .pixel-btn {
+      padding: 9px 6px;
+      font-size: 0.54rem;
+    }
+
+    .booth-hint {
+      font-family: var(--font-story);
+      font-size: 1.15rem;
+      color: #5c432c;
+      text-align: center;
+      line-height: 1.2;
+    }
+  </style>
+</head>
+<body>
+  <div class="bgm-hud" aria-label="Kontrol musik latar">
+    <button type="button" class="bgm-toggle" id="bgmToggleBtn" aria-pressed="false">
+      <svg width="12" height="12" viewBox="0 0 8 8" aria-hidden="true">
+        <rect x="3" y="1" width="4" height="1" fill="#f5c85b" />
+        <rect x="3" y="2" width="1" height="4" fill="#f5c85b" />
+        <rect x="6" y="2" width="1" height="3" fill="#f5c85b" />
+        <rect x="1" y="5" width="3" height="2" fill="#f5c85b" />
+        <rect x="4" y="4" width="3" height="2" fill="#f5c85b" />
+      </svg>
+      <span id="bgmLabel">BGM: OFF</span>
+    </button>
+    <input
+      type="range"
+      id="bgmVolume"
+      class="bgm-volume"
+      min="0"
+      max="100"
+      value="45"
+      aria-label="Volume musik latar"
+    />
+  </div>
+
+  <div id="stage-container" aria-hidden="true">
+    <canvas id="pixelStageCanvas"></canvas>
+  </div>
+
+  <div id="scroll-track" aria-hidden="true"></div>
+
+  <div class="story-overlay" aria-live="polite">
+    <div class="story-card night-box is-date" id="scene0">
+      <p class="story-text">January 8, 2006.</p>
+    </div>
+    <div class="story-card night-box" id="scene1">
+      <p class="story-text">
+        Once, a girl was born with flowers tucked inside her heart, her mind, and her soul.
+      </p>
+    </div>
+    <div class="story-card day-box" id="scene2">
+      <p class="story-text">Let them bloom.</p>
+    </div>
+    <div class="story-card night-box" id="scene3">
+      <p class="story-text">
+        Some days you feel you aren't enough, wondering why your eyes always catch everyone else blooming before you.
+      </p>
+    </div>
+    <div class="story-card night-box" id="scene4">
+      <p class="story-text">
+        Some days you fold inward, thoughts rumbling loud enough to blur the quiet inside you.
+      </p>
+    </div>
+    <div class="story-card day-box" id="scene5">
+      <p class="story-text">Sandra, let them bloom.</p>
+    </div>
+    <div class="story-card day-box" id="scene6">
+      <p class="story-text">Look into your heart; listen to your soul.</p>
+    </div>
+    <div class="story-card day-box compact" id="scene7">
+      <p class="story-text">
+        Keep a garden in your mind. Your patience, your quiet sense of responsibility, your smile, your maturity, and that bright, excited energy always fill me with love—a whole garden of it.
+      </p>
+    </div>
+    <div class="story-card day-box compact" id="scene8">
+      <p class="story-text">
+        I believe that now, and for many years to come, every doubt will find its answer. Because you have been blooming all along.
+      </p>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="envelope-cta"
+    id="envelopeBtn"
+    aria-label="Click Me — Buka surat ulang tahun Sandra"
+  >
+    <svg class="envelope-sprite" viewBox="0 0 24 17" aria-hidden="true">
+      <rect x="0" y="0" width="24" height="17" fill="#3b2618" />
+      <rect x="1" y="1" width="22" height="15" fill="#fbf2db" />
+      <rect x="2" y="2" width="2" height="2" fill="#d9be8c" />
+      <rect x="4" y="4" width="2" height="2" fill="#d9be8c" />
+      <rect x="6" y="6" width="2" height="2" fill="#d9be8c" />
+      <rect x="8" y="8" width="8" height="2" fill="#d9be8c" />
+      <rect x="16" y="6" width="2" height="2" fill="#d9be8c" />
+      <rect x="18" y="4" width="2" height="2" fill="#d9be8c" />
+      <rect x="20" y="2" width="2" height="2" fill="#d9be8c" />
+      <rect x="2" y="13" width="2" height="2" fill="#e6cfa3" />
+      <rect x="20" y="13" width="2" height="2" fill="#e6cfa3" />
+      <rect x="10" y="7" width="4" height="3" fill="#c94a63" />
+      <rect x="11" y="10" width="2" height="1" fill="#c94a63" />
+    </svg>
+    <span class="click-me-badge">Click Me</span>
+  </button>
+
+  <nav class="bottom-nav" aria-label="Navigasi cerita">
+    <button type="button" class="nav-step-btn" id="prevSceneBtn" aria-label="Adegan sebelumnya">
+      &lt;
+    </button>
+    <input
+      type="range"
+      id="progressScrubber"
+      class="scrubber-range"
+      min="0"
+      max="1000"
+      value="0"
+      aria-label="Geser progres cerita"
+    />
+    <button type="button" class="nav-step-btn" id="nextSceneBtn" aria-label="Adegan berikutnya">
+      &gt;
+    </button>
+    <span class="scene-readout" id="sceneReadout">0%</span>
+  </nav>
+
+  <div
+    class="letter-modal"
+    id="letterModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="letterHeading"
+  >
+    <div class="letter-shell">
+      <div class="pixel-flap-stage" aria-hidden="true">
+        <div class="pixel-env-body">
+          <div class="pixel-env-flap"></div>
+          <div class="pixel-env-heart"></div>
+        </div>
+      </div>
+
+      <article class="pixel-box letter-card">
+        <p class="letter-kicker">JANUARY 8, 2006 • LEVEL 21</p>
+        <h2 class="letter-heading" id="letterHeading">Happy 21, Sayang!</h2>
+        <p class="letter-copy">Semoga usaha sedih letih dan lesu kamu berbuah baik untuk kamu kedepannyaa yaa, maaci sudah selalu sabar jadi anak maupun pacar,
+Panjang umur dan sehat selalu, Tuhan berkati!</p>
+
+        <div class="letter-footer">
+          <button type="button" class="pixel-btn secondary" id="closeLetterBtn">
+            Back to Story
+          </button>
+          <button type="button" class="pixel-btn primary" id="openBoothBtn">
+            Lets Take a Photo!
+          </button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <section
+    class="booth-modal"
+    id="boothModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="boothTitle"
+  >
+    <div class="booth-container">
+      <header class="pixel-box booth-header">
+        <h2 class="booth-title" id="boothTitle">SANDRA'S 21ST PHOTOBOOTH</h2>
+        <div class="controls-row">
+          <button type="button" class="pixel-btn secondary" id="boothToLetterBtn">
+            Back to Letter
+          </button>
+          <button type="button" class="pixel-btn secondary" id="boothToStoryBtn">
+            Back to Story
+          </button>
+        </div>
+      </header>
+
+      <div class="booth-grid">
+        <div class="pixel-box booth-panel">
+          <div class="camera-viewport">
+            <video id="cameraVideo" class="mirrored" playsinline autoplay muted></video>
+            <canvas id="fallbackCamCanvas" width="320" height="240"></canvas>
+
+            <div class="countdown-overlay" id="countdownOverlay">
+              <span class="countdown-slot-label" id="countdownSlotLabel">PHOTO 1 / 3</span>
+              <span class="countdown-num" id="countdownNum">5</span>
+            </div>
+            <div class="shutter-flash" id="shutterFlash"></div>
+          </div>
+
+          <div class="booth-status" id="boothStatus">
+            Siap! Klik Start 3-Shot Strip untuk timer 5 detik tiap foto.
+          </div>
+
+          <div class="controls-row">
+            <button type="button" class="pixel-btn primary" id="startStripBtn">
+              Start 3-Shot Strip
+            </button>
+            <button type="button" class="pixel-btn secondary" id="retakeAllBtn">
+              Retake All
+            </button>
+            <button type="button" class="pixel-btn secondary" id="mirrorBtn">
+              Mirror: ON
+            </button>
+            <button type="button" class="pixel-btn secondary" id="switchCamBtn">
+              Flip Cam
+            </button>
+          </div>
+
+          <div class="controls-row">
+            <span class="option-group-label">PILIH FRAME:</span>
+            <button type="button" class="pixel-btn secondary active-option" data-frame="default">
+              Default Pixel
+            </button>
+            <button type="button" class="pixel-btn secondary" data-frame="frames/cheers-to-21.png">
+              Cheers to 21
+            </button>
+            <button type="button" class="pixel-btn secondary" data-frame="frames/kiss-21.png">
+              Pink Kiss 21
+            </button>
+          </div>
+
+          <div class="controls-row">
+            <span class="option-group-label">PILIH FILTER FOTO:</span>
+            <button type="button" class="pixel-btn secondary active-option" data-filter="none">
+              Normal
+            </button>
+            <button
+              type="button"
+              class="pixel-btn secondary"
+              data-filter="grayscale(100%) contrast(1.2) brightness(0.95)"
+            >
+              B&amp;W Vintage
+            </button>
+            <button
+              type="button"
+              class="pixel-btn secondary"
+              data-filter="sepia(45%) contrast(1.1) saturate(1.25)"
+            >
+              Retro
+            </button>
+            <button
+              type="button"
+              class="pixel-btn secondary"
+              data-filter="contrast(1.08) saturate(0.9) hue-rotate(-10deg) brightness(1.03)"
+            >
+              Cool
+            </button>
+            <button
+              type="button"
+              class="pixel-btn secondary"
+              data-filter="contrast(1.18) saturate(1.15) brightness(0.93)"
+            >
+              Cinematic
+            </button>
+            <button
+              type="button"
+              class="pixel-btn secondary"
+              data-filter="sepia(22%) saturate(1.3) brightness(1.05)"
+            >
+              Warm
+            </button>
+          </div>
+        </div>
+
+        <div class="pixel-box booth-panel strip-preview-wrap">
+          <canvas id="stripCanvas" width="600" height="1800"></canvas>
+
+          <div class="retake-slots-row">
+            <button type="button" class="pixel-btn secondary" data-retake="0">
+              Retake #1
+            </button>
+            <button type="button" class="pixel-btn secondary" data-retake="1">
+              Retake #2
+            </button>
+            <button type="button" class="pixel-btn secondary" data-retake="2">
+              Retake #3
+            </button>
+          </div>
+
+          <button type="button" class="pixel-btn leaf" id="downloadStripBtn" style="width: 100%;">
+            Download Strip (PNG)
+          </button>
+
+          <p class="booth-hint" id="frameHint">
+            Frame aktif: Default Cozy Pixel Frame • Filter: Normal
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      "use strict";
+
+      function safeNum(v, fallback) {
+        return typeof v === "number" && Number.isFinite(v) ? v : fallback;
+      }
+
+      function clamp(v, min, max) {
+        const lo = safeNum(min, 0);
+        const hi = safeNum(max, 1);
+        const x = safeNum(v, lo);
+        return Math.min(hi, Math.max(lo, x));
+      }
+
+      function clampByte(v) {
+        return Math.round(clamp(v, 0, 255));
+      }
+
+      function lerp(a, b, t) {
+        const k = clamp(t, 0, 1);
+        return safeNum(a, 0) + (safeNum(b, 0) - safeNum(a, 0)) * k;
+      }
+
+      function range(p, a, b) {
+        const span = safeNum(b, 1) - safeNum(a, 0);
+        if (Math.abs(span) < 1e-6) return p >= b ? 1 : 0;
+        return clamp((safeNum(p, 0) - safeNum(a, 0)) / span, 0, 1);
+      }
+
+      function smooth(t) {
+        const k = clamp(t, 0, 1);
+        return k * k * (3 - 2 * k);
+      }
+
+      function lerpRgb(c1, c2, t) {
+        const k = clamp(t, 0, 1);
+        return [
+          clampByte(lerp(c1[0], c2[0], k)),
+          clampByte(lerp(c1[1], c2[1], k)),
+          clampByte(lerp(c1[2], c2[2], k))
+        ];
+      }
+
+      function rgbStr(c) {
+        const r = clampByte(c && c[0]);
+        const g = clampByte(c && c[1]);
+        const b = clampByte(c && c[2]);
+        return "rgb(" + r + "," + g + "," + b + ")";
+      }
+
+      function fadeWindow(p, inA, inB, outA, outB) {
+        if (p <= inA || p >= outB) return 0;
+        if (p < inB) return smooth(range(p, inA, inB));
+        if (p > outA) return 1 - smooth(range(p, outA, outB));
+        return 1;
+      }
+
+      class CozyChiptuneBGM {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.filter = null;
+          this.isPlaying = false;
+          this.stepIndex = 0;
+          this.timerId = null;
+          this.volume = 0.45;
+          this.stepMs = 265;
+
+          this.melodySeq = [
+            69, 0, 72, 74,  77, 0, 76, 72,  74, 0, 69, 0,   67, 0, 65, 0,
+            69, 0, 72, 74,  79, 0, 77, 74,  76, 0, 72, 0,   0,  0, 69, 0,
+            70, 0, 74, 77,  76, 0, 72, 69,  74, 0, 69, 65,  67, 0, 70, 0,
+            69, 0, 65, 67,  69, 0, 72, 0,   65, 0, 0,  0,   0,  0, 0,  0
+          ];
+
+          this.harmonySeq = [
+            53, 57, 60, 57,  53, 57, 60, 57,  50, 53, 57, 53,  50, 53, 57, 53,
+            53, 57, 60, 57,  50, 55, 58, 55,  48, 52, 55, 52,  48, 52, 55, 52,
+            46, 50, 53, 50,  48, 52, 55, 52,  50, 53, 57, 53,  46, 50, 55, 50,
+            48, 53, 57, 53,  48, 52, 55, 52,  53, 57, 60, 65,  60, 57, 53, 0
+          ];
+
+          this.bassSeq = [
+            41, 0, 0, 0,  41, 0, 0, 0,  38, 0, 0, 0,  38, 0, 0, 0,
+            41, 0, 0, 0,  43, 0, 0, 0,  36, 0, 0, 0,  36, 0, 0, 0,
+            34, 0, 0, 0,  36, 0, 0, 0,  38, 0, 0, 0,  34, 0, 0, 0,
+            41, 0, 0, 0,  36, 0, 0, 0,  41, 0, 0, 0,  41, 0, 0, 0
+          ];
+        }
+
+        midiToFreq(midi) {
+          return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        ensureContext() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return false;
+              this.ctx = new AudioCtx();
+              this.filter = this.ctx.createBiquadFilter();
+              this.filter.type = "lowpass";
+              this.filter.frequency.value = 1600;
+              this.filter.Q.value = 0.6;
+
+              this.masterGain = this.ctx.createGain();
+              this.masterGain.gain.value = this.volume * 0.28;
+
+              this.filter.connect(this.masterGain);
+              this.masterGain.connect(this.ctx.destination);
+            }
+            if (this.ctx.state === "suspended") {
+              this.ctx.resume().catch(function () {});
+            }
+            return true;
+          } catch (_err) {
+            return false;
+          }
+        }
+
+        playMidi(midi, type, durSec, peakGain) {
+          if (!midi || !this.ctx || !this.filter) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(this.midiToFreq(midi), now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peakGain, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+
+          osc.connect(gain);
+          gain.connect(this.filter);
+          osc.start(now);
+          osc.stop(now + durSec + 0.02);
+        }
+
+        playSfx(midi, durSec, type, peak) {
+          if (!this.ensureContext()) return;
+          this.playMidi(midi, type || "square", durSec || 0.09, peak || 0.13);
+        }
+
+        tick() {
+          if (!this.isPlaying) return;
+          const i = this.stepIndex % this.melodySeq.length;
+          this.playMidi(this.melodySeq[i], "triangle", 0.38, 0.2);
+          this.playMidi(this.harmonySeq[i], "square", 0.22, 0.075);
+          this.playMidi(this.bassSeq[i], "triangle", 0.65, 0.18);
+          this.stepIndex = (this.stepIndex + 1) % this.melodySeq.length;
+        }
+
+        start() {
+          if (!this.ensureContext()) return false;
+          if (this.isPlaying) return true;
+          this.isPlaying = true;
+          this.tick();
+          this.timerId = setInterval(() => this.tick(), this.stepMs);
+          return true;
+        }
+
+        stop() {
+          this.isPlaying = false;
+          if (this.timerId) {
+            clearInterval(this.timerId);
+            this.timerId = null;
+          }
+        }
+
+        setVolume(norm) {
+          this.volume = clamp(norm, 0, 1);
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(
+              this.volume * 0.28,
+              this.ctx.currentTime,
+              0.04
+            );
+          }
+        }
+      }
+
+      const bgm = new CozyChiptuneBGM();
+      const bgmToggleBtn = document.getElementById("bgmToggleBtn");
+      const bgmLabel = document.getElementById("bgmLabel");
+      const bgmVolume = document.getElementById("bgmVolume");
+      let userMutedBgm = false;
+
+      function syncBgmUi() {
+        bgmLabel.textContent = bgm.isPlaying ? "BGM: ON" : "BGM: OFF";
+        bgmToggleBtn.setAttribute("aria-pressed", String(bgm.isPlaying));
+      }
+
+      bgmToggleBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (bgm.isPlaying) {
+          userMutedBgm = true;
+          bgm.stop();
+        } else {
+          userMutedBgm = false;
+          bgm.start();
+        }
+        syncBgmUi();
+      });
+
+      bgmVolume.addEventListener("input", function () {
+        bgm.setVolume(Number(bgmVolume.value) / 100);
+      });
+
+      function autoStartBgm() {
+        if (!userMutedBgm && !bgm.isPlaying) {
+          if (bgm.start()) syncBgmUi();
+        }
+      }
+
+      window.addEventListener("pointerdown", autoStartBgm, { once: true });
+      window.addEventListener("keydown", autoStartBgm, { once: true });
+
+      const pixelCanvas = document.getElementById("pixelStageCanvas");
+      const pctx = pixelCanvas.getContext("2d");
+      let LW = 320;
+      let LH = 180;
+
+      function updateCanvasDimensions() {
+        const isPortrait = window.innerHeight > window.innerWidth;
+        const nextW = isPortrait ? 180 : 320;
+        const nextH = isPortrait ? 320 : 180;
+        if (pixelCanvas.width !== nextW || pixelCanvas.height !== nextH) {
+          LW = nextW;
+          LH = nextH;
+          pixelCanvas.width = LW;
+          pixelCanvas.height = LH;
+        }
+        pctx.imageSmoothingEnabled = false;
+      }
+
+      updateCanvasDimensions();
+      window.addEventListener("resize", updateCanvasDimensions);
+
+      const pixelStars = Array.from({ length: 72 }, function (_, i) {
+        return {
+          u: ((i * 73 + 19) % 997) / 997,
+          v: ((i * 151 + 43) % 701) / 997,
+          big: i % 8 === 0,
+          phase: (i * 1.37) % (Math.PI * 2)
+        };
+      });
+
+      const capPts = [
+        [0.18, 0.44],
+        [0.31, 0.41],
+        [0.46, 0.46],
+        [0.64, 0.44],
+        [0.82, 0.35],
+        [0.74, 0.56],
+        [0.61, 0.69],
+        [0.48, 0.76],
+        [0.34, 0.67],
+        [0.24, 0.56]
+      ];
+      const capEdges = [
+        [0, 1], [1, 2], [2, 3], [3, 4],
+        [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 0]
+      ];
+
+      const pixelRain = Array.from({ length: 58 }, function (_, i) {
+        return {
+          x: ((i * 59) % 320) / 320,
+          y: ((i * 97) % 180) / 180,
+          speed: 0.74 + (i % 5) * 0.14
+        };
+      });
+
+      const flowerPalettes = [
+        ["#ff9cb8", "#ffe875"],
+        ["#ffd970", "#e87a3e"],
+        ["#fff8f0", "#f5c242"],
+        ["#cca8ff", "#fff09c"]
+      ];
+      const meadowFlowers = Array.from({ length: 30 }, function (_, i) {
+        let u = ((i * 41 + 13) % 100) / 100;
+        if (Math.abs(u - 0.5) < 0.085) u += u < 0.5 ? -0.1 : 0.1;
+        return {
+          u: clamp(u, 0.04, 0.96),
+          rowOffset: (i % 6) * 4 + 3,
+          palette: flowerPalettes[i % flowerPalettes.length]
+        };
+      });
+
+      function drawPixelLine(x0, y0, x1, y1, color, frac) {
+        const f = clamp(frac, 0, 1);
+        const tx = Math.round(lerp(x0, x1, f));
+        const ty = Math.round(lerp(y0, y1, f));
+        let cx = Math.round(x0);
+        let cy = Math.round(y0);
+        const dx = Math.abs(tx - cx);
+        const dy = Math.abs(ty - cy);
+        const sx = cx < tx ? 1 : -1;
+        const sy = cy < ty ? 1 : -1;
+        let err = dx - dy;
+        let guard = 0;
+
+        pctx.fillStyle = color;
+        while (guard++ < 1000) {
+          pctx.fillRect(cx, cy, 1, 1);
+          if (cx === tx && cy === ty) break;
+          const e2 = 2 * err;
+          if (e2 > -dy) {
+            err -= dy;
+            cx += sx;
+          }
+          if (e2 < dx) {
+            err += dx;
+            cy += sy;
+          }
+        }
+      }
+
+      function drawPixelCircle(cx, cy, r, color) {
+        const icx = Math.round(cx);
+        const icy = Math.round(cy);
+        const ir = Math.max(1, Math.round(r));
+        pctx.fillStyle = color;
+        for (let y = -ir; y <= ir; y++) {
+          for (let x = -ir; x <= ir; x++) {
+            if (x * x + y * y <= ir * ir) {
+              pctx.fillRect(icx + x, icy + y, 1, 1);
+            }
+          }
+        }
+      }
+
+      function drawPixelCloud(cx, cy, scale, colorMain, colorShade) {
+        const x = Math.round(cx);
+        const y = Math.round(cy);
+        const s = safeNum(scale, 1);
+        pctx.fillStyle = colorShade;
+        pctx.fillRect(x - Math.round(18 * s), y + Math.round(2 * s), Math.round(36 * s), Math.round(6 * s));
+        pctx.fillStyle = colorMain;
+        pctx.fillRect(x - Math.round(16 * s), y, Math.round(32 * s), Math.round(6 * s));
+        pctx.fillRect(x - Math.round(11 * s), y - Math.round(5 * s), Math.round(12 * s), Math.round(6 * s));
+        pctx.fillRect(x - Math.round(2 * s), y - Math.round(8 * s), Math.round(13 * s), Math.round(9 * s));
+      }
+
+      const skyKeyframes = [
+        { p: 0.00, top: [8, 11, 24], mid: [10, 14, 30], low: [14, 20, 40] },
+        { p: 0.20, top: [8, 11, 24], mid: [12, 18, 38], low: [20, 30, 58] },
+        { p: 0.28, top: [68, 150, 228], mid: [120, 192, 244], low: [188, 230, 252] },
+        { p: 0.32, top: [74, 154, 228], mid: [128, 196, 244], low: [194, 232, 252] },
+        { p: 0.40, top: [48, 58, 78], mid: [70, 84, 108], low: [98, 114, 136] },
+        { p: 0.52, top: [34, 42, 62], mid: [56, 68, 92], low: [82, 98, 120] },
+        { p: 0.62, top: [80, 166, 234], mid: [138, 206, 244], low: [212, 240, 236] },
+        { p: 0.84, top: [84, 170, 232], mid: [146, 212, 242], low: [224, 242, 220] },
+        { p: 1.00, top: [90, 176, 232], mid: [154, 216, 238], low: [232, 242, 214] }
+      ];
+
+      function drawSteppedSky(p) {
+        let a = skyKeyframes[0];
+        let b = skyKeyframes[skyKeyframes.length - 1];
+        for (let i = 0; i < skyKeyframes.length - 1; i++) {
+          if (p >= skyKeyframes[i].p && p <= skyKeyframes[i + 1].p) {
+            a = skyKeyframes[i];
+            b = skyKeyframes[i + 1];
+            break;
+          }
+        }
+        const t = smooth(range(p, a.p, b.p));
+        const bands = 6;
+        const bandH = Math.ceil(LH / bands);
+        for (let i = 0; i < bands; i++) {
+          const v = i / (bands - 1);
+          const colA = v < 0.5 ? lerpRgb(a.top, a.mid, v * 2) : lerpRgb(a.mid, a.low, (v - 0.5) * 2);
+          const colB = v < 0.5 ? lerpRgb(b.top, b.mid, v * 2) : lerpRgb(b.mid, b.low, (v - 0.5) * 2);
+          pctx.fillStyle = rgbStr(lerpRgb(colA, colB, t));
+          pctx.fillRect(0, i * bandH, LW, bandH);
+        }
+      }
+
+      function renderPixelScene(progress, timeSec, dt) {
+        const p = clamp(progress, 0, 1);
+        pctx.imageSmoothingEnabled = false;
+        drawSteppedSky(p);
+
+        const starVis = 1 - smooth(range(p, 0.18, 0.25));
+        if (starVis > 0.02) {
+          for (let i = 0; i < pixelStars.length; i++) {
+            const st = pixelStars[i];
+            const tw = 0.5 + 0.5 * Math.sin(timeSec * 3.1 + st.phase);
+            if (tw * starVis < 0.26) continue;
+            const sx = Math.round(st.u * LW);
+            const sy = Math.round(st.v * LH);
+            pctx.fillStyle = tw > 0.78 ? "#fffdf0" : "#b8d4ff";
+            pctx.fillRect(sx, sy, 1, 1);
+            if (st.big && tw > 0.7) {
+              pctx.fillRect(sx - 1, sy, 3, 1);
+              pctx.fillRect(sx, sy - 1, 1, 3);
+            }
+          }
+
+          const capDraw = smooth(range(p, 0.1, 0.195));
+          if (capDraw > 0.01) {
+            capEdges.forEach(function (edge, idx) {
+              const segFrac = clamp(capDraw * capEdges.length - idx * 0.72, 0, 1);
+              if (segFrac <= 0) return;
+              drawPixelLine(
+                capPts[edge[0]][0] * LW,
+                capPts[edge[0]][1] * LH,
+                capPts[edge[1]][0] * LW,
+                capPts[edge[1]][1] * LH,
+                "#9ac8ff",
+                segFrac
+              );
+            });
+
+            capPts.forEach(function (pt, idx) {
+              if (capDraw < idx / (capPts.length + 1)) return;
+              const px = Math.round(pt[0] * LW);
+              const py = Math.round(pt[1] * LH);
+              pctx.fillStyle = "#8abfff";
+              pctx.fillRect(px - 1, py, 3, 1);
+              pctx.fillRect(px, py - 1, 1, 3);
+              pctx.fillStyle = "#fffdf2";
+              pctx.fillRect(px, py, 1, 1);
+            });
+          }
+        }
+
+        const sunVis = Math.max(
+          smooth(range(p, 0.22, 0.29)) * (1 - smooth(range(p, 0.32, 0.38))),
+          smooth(range(p, 0.56, 0.64))
+        );
+        if (sunVis > 0.05) {
+          const sunX = Math.round(LW * 0.76);
+          const sunY = Math.round(LH * 0.24);
+          drawPixelCircle(sunX, sunY, Math.round(11 * sunVis), "#ffe896");
+          drawPixelCircle(sunX, sunY, Math.round(8 * sunVis), "#fff8d6");
+        }
+
+        const rainbowAmt = smooth(range(p, 0.61, 0.71));
+        if (rainbowAmt > 0.02) {
+          const rbColors = [
+            "#f2798f",
+            "#f7a963",
+            "#f7e46a",
+            "#7ed67e",
+            "#6bb8f5",
+            "#7f8cf2",
+            "#b884f2"
+          ];
+          const rcx = Math.round(LW * 0.5);
+          const rcy = Math.round(LH * 0.75);
+          const baseR = Math.round(Math.min(LW, LH) * 0.52);
+          rbColors.forEach(function (col, band) {
+            const rad = baseR - band * 2;
+            pctx.fillStyle = col;
+            const maxDeg = 180 + Math.round(180 * rainbowAmt);
+            for (let deg = 180; deg <= maxDeg; deg += 2) {
+              const radA = (deg * Math.PI) / 180;
+              const rx = Math.round(rcx + Math.cos(radA) * rad);
+              const ry = Math.round(rcy + Math.sin(radA) * rad);
+              pctx.fillRect(rx, ry, 2, 2);
+            }
+          });
+        }
+
+        const dayCloudVis = Math.max(
+          smooth(range(p, 0.21, 0.28)) * (1 - smooth(range(p, 0.32, 0.38))),
+          smooth(range(p, 0.56, 0.64))
+        );
+        if (dayCloudVis > 0.05) {
+          const drift = Math.sin(timeSec * 0.25) * 6;
+          drawPixelCloud(LW * 0.24 + drift, LH * 0.28, 1.0, "#fffdf5", "#d9e9f5");
+          drawPixelCloud(LW * 0.68 - drift * 0.7, LH * 0.36, 0.85, "#fffdf5", "#d9e9f5");
+        }
+
+        const groundRise = smooth(range(p, 0.2, 0.3));
+        if (groundRise > 0.01) {
+          const lushAmt = smooth(range(p, 0.6, 0.7));
+          const farHillCol = rgbStr(lerpRgb([108, 174, 86], [88, 162, 72], lushAmt));
+          const nearHillCol = rgbStr(lerpRgb([84, 148, 66], [66, 134, 52], lushAmt));
+          const rimCol = rgbStr(lerpRgb([146, 214, 108], [134, 206, 98], lushAmt));
+
+          const farBaseY = Math.round(lerp(LH + 16, LH * 0.71 - lushAmt * 4, groundRise));
+          const nearBaseY = Math.round(lerp(LH + 24, LH * 0.78 - lushAmt * 3, groundRise));
+
+          pctx.fillStyle = farHillCol;
+          for (let x = 0; x < LW; x += 2) {
+            const wave = Math.round(Math.sin((x / LW) * Math.PI * 2 + p * 2.2) * 5);
+            pctx.fillRect(x, farBaseY + wave, 2, LH - (farBaseY + wave));
+          }
+
+          const sproutAmt = smooth(range(p, 0.72, 0.83));
+          const canopyAmt = smooth(range(p, 0.77, 0.86));
+          if (sproutAmt > 0.01) {
+            const tx = Math.round(LW * 0.5);
+            const groundY = nearBaseY + 2;
+            const fullH = Math.round(Math.min(LW, LH) * 0.29);
+            const h = Math.max(3, Math.round(fullH * sproutAmt));
+            const w = Math.max(3, Math.round(10 * sproutAmt));
+            pctx.fillStyle = "#593923";
+            pctx.fillRect(tx - Math.floor(w / 2), groundY - h, w, h);
+            pctx.fillStyle = "#7a5134";
+            pctx.fillRect(tx - Math.floor(w / 2) + 1, groundY - h, Math.max(1, w - 4), h);
+            if (sproutAmt > 0.45) {
+              pctx.fillRect(tx - Math.floor(w / 2) - 3, groundY - 2, 3, 2);
+              pctx.fillRect(tx + Math.ceil(w / 2), groundY - 2, 3, 2);
+            }
+
+            if (canopyAmt > 0.02) {
+              const sway = p >= 0.84 ? Math.round(Math.sin(timeSec * 2.2) * 1.4) : 0;
+              const cy = groundY - fullH - 4;
+              const rMain = Math.round(Math.min(LW, LH) * 0.145 * canopyAmt);
+              const rSide = Math.round(rMain * 0.76);
+              drawPixelCircle(tx - rSide + sway, cy + 4, rSide, "#376e2b");
+              drawPixelCircle(tx + rSide + sway, cy + 4, rSide, "#376e2b");
+              drawPixelCircle(tx + sway, cy - 3, rMain, "#4b9138");
+              drawPixelCircle(tx - 4 + sway, cy - 6, Math.round(rMain * 0.72), "#78c257");
+              drawPixelCircle(tx + 5 + sway, cy - 4, Math.round(rMain * 0.55), "#78c257");
+
+              if (canopyAmt > 0.65) {
+                const buds = [
+                  [-9, -6, "#ffb3c6"],
+                  [7, -8, "#fff29e"],
+                  [-14, 3, "#fff29e"],
+                  [12, 2, "#ffb3c6"],
+                  [0, -12, "#ffb3c6"]
+                ];
+                buds.forEach(function (b) {
+                  pctx.fillStyle = b[2];
+                  pctx.fillRect(tx + b[0] + sway, cy + b[1], 2, 2);
+                });
+              }
+            }
+          }
+
+          for (let x = 0; x < LW; x += 2) {
+            const wave = Math.round(Math.cos((x / LW) * Math.PI * 2 + p * 3.4) * 3);
+            const topY = nearBaseY + wave;
+            pctx.fillStyle = rimCol;
+            pctx.fillRect(x, topY, 2, 2);
+            pctx.fillStyle = nearHillCol;
+            pctx.fillRect(x, topY + 2, 2, LH - topY);
+          }
+
+          if (lushAmt > 0.15) {
+            pctx.fillStyle = "#3f7d32";
+            const bladeH = Math.max(1, Math.round(3 * lushAmt));
+            for (let gx = 6; gx < LW - 6; gx += 11) {
+              const gy = nearBaseY + 6 + ((gx * 7) % Math.max(8, LH - nearBaseY - 12));
+              pctx.fillRect(gx, gy - bladeH, 1, bladeH);
+              pctx.fillRect(gx + 2, gy - Math.max(1, bladeH - 1), 1, Math.max(1, bladeH - 1));
+            }
+          }
+
+          const bloomProg = range(p, 0.72, 0.84);
+          if (bloomProg > 0.01) {
+            meadowFlowers.forEach(function (fl, idx) {
+              const threshold = (idx / meadowFlowers.length) * 0.75;
+              if (bloomProg < threshold) return;
+              const fx = Math.round(fl.u * LW);
+              const fy = Math.min(LH - 5, nearBaseY + 5 + fl.rowOffset);
+              pctx.fillStyle = "#2f6b25";
+              pctx.fillRect(fx, fy - 2, 1, 3);
+              pctx.fillStyle = fl.palette[0];
+              pctx.fillRect(fx - 1, fy - 4, 3, 3);
+              pctx.fillStyle = fl.palette[1];
+              pctx.fillRect(fx, fy - 3, 1, 1);
+            });
+          }
+        }
+
+        const stormIn = smooth(range(p, 0.31, 0.39));
+        const stormOut = smooth(range(p, 0.52, 0.59));
+        const stormVis = clamp(stormIn * (1 - stormOut), 0, 1);
+        if (stormVis > 0.02) {
+          const slide = (1 - stormVis) * (LW * 0.55);
+          drawPixelCloud(LW * 0.24 - slide, LH * 0.22, 1.55, "#596880", "#3a4558");
+          drawPixelCloud(LW * 0.76 + slide, LH * 0.24, 1.6, "#4d5c73", "#323c4d");
+          drawPixelCloud(LW * 0.5 - slide * 0.5, LH * 0.16, 1.45, "#435066", "#2a3342");
+
+          pctx.fillStyle = "#b9d4f5";
+          for (let i = 0; i < pixelRain.length; i++) {
+            const r = pixelRain[i];
+            r.y = (r.y + r.speed * dt) % 1;
+            r.x = (r.x - r.speed * 0.22 * dt + 1) % 1;
+            const rx = Math.round(r.x * LW);
+            const ry = Math.round(r.y * LH);
+            pctx.fillRect(rx, ry, 1, 2);
+            pctx.fillRect(rx - 1, ry + 2, 1, 2);
+          }
+        }
+
+        const bolt = clamp(
+          Math.exp(-Math.pow((p - 0.478) / 0.008, 2)) +
+            Math.exp(-Math.pow((p - 0.506) / 0.006, 2)) * 0.85,
+          0,
+          1
+        );
+        if (bolt > 0.14) {
+          pctx.fillStyle = "rgb(245,250,255)";
+          pctx.globalAlpha = clamp(bolt * 0.52, 0, 0.55);
+          pctx.fillRect(0, 0, LW, LH);
+          pctx.globalAlpha = 1;
+
+          const bx = Math.round(LW * 0.54);
+          const pts = [
+            [bx, 0],
+            [bx - 12, Math.round(LH * 0.24)],
+            [bx + 4, Math.round(LH * 0.28)],
+            [bx - 14, Math.round(LH * 0.56)],
+            [bx - 2, Math.round(LH * 0.6)],
+            [bx - 18, Math.round(LH * 0.78)]
+          ];
+          for (let i = 0; i < pts.length - 1; i++) {
+            drawPixelLine(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], "#fffef5", 1);
+            drawPixelLine(pts[i][0] + 1, pts[i][1], pts[i + 1][0] + 1, pts[i + 1][1], "#cfe6ff", 1);
+          }
+        }
+
+        if (p >= 0.84 && p < 0.93) {
+          const dropT = smooth(range(p, 0.84, 0.93));
+          const ex = Math.round(LW * 0.5 + Math.sin(dropT * Math.PI * 3) * 6);
+          const ey = Math.round(lerp(LH * 0.34, LH * 0.54, dropT));
+          pctx.fillStyle = "#3b2618";
+          pctx.fillRect(ex - 7, ey - 5, 14, 10);
+          pctx.fillStyle = "#fbf2db";
+          pctx.fillRect(ex - 6, ey - 4, 12, 8);
+          pctx.fillStyle = "#c94a63";
+          pctx.fillRect(ex - 1, ey - 1, 2, 2);
+        }
+      }
+
+      const sceneCards = Array.from({ length: 9 }, function (_, i) {
+        return document.getElementById("scene" + i);
+      });
+      const sceneWindows = [
+        [0.00, 0.005, 0.085, 0.10],
+        [0.10, 0.115, 0.185, 0.20],
+        [0.20, 0.215, 0.305, 0.32],
+        [0.32, 0.335, 0.425, 0.44],
+        [0.44, 0.455, 0.525, 0.54],
+        [0.54, 0.555, 0.605, 0.62],
+        [0.62, 0.635, 0.705, 0.72],
+        [0.72, 0.735, 0.825, 0.84],
+        [0.84, 0.855, 0.915, 0.93]
+      ];
+      const sceneStops = [0.02, 0.15, 0.26, 0.38, 0.49, 0.58, 0.67, 0.78, 0.88, 0.97];
+
+      const envelopeBtn = document.getElementById("envelopeBtn");
+      const progressScrubber = document.getElementById("progressScrubber");
+      const prevSceneBtn = document.getElementById("prevSceneBtn");
+      const nextSceneBtn = document.getElementById("nextSceneBtn");
+      const sceneReadout = document.getElementById("sceneReadout");
+
+      let manualProgress = null;
+      let targetP = 0;
+      let smoothP = 0;
+      let isLetterOpen = false;
+      let prevTime = performance.now();
+
+      function computeWindowScrollProgress() {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        const p = Math.max(0, Math.min(1, y / max));
+        return safeNum(p, 0);
+      }
+
+      window.addEventListener(
+        "scroll",
+        function () {
+          manualProgress = null;
+          targetP = computeWindowScrollProgress();
+        },
+        { passive: true }
+      );
+
+      function jumpToProgress(nextP) {
+        const clamped = clamp(nextP, 0, 1);
+        targetP = clamped;
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        try {
+          window.scrollTo({ top: Math.round(clamped * max), behavior: "auto" });
+        } catch (_err) {}
+        manualProgress = clamped;
+      }
+
+      progressScrubber.addEventListener("input", function () {
+        autoStartBgm();
+        jumpToProgress(Number(progressScrubber.value) / 1000);
+      });
+
+      prevSceneBtn.addEventListener("click", function () {
+        autoStartBgm();
+        let idx = sceneStops.length - 1;
+        for (let i = sceneStops.length - 1; i >= 0; i--) {
+          if (sceneStops[i] < targetP - 0.03) {
+            idx = i;
+            break;
+          }
+          idx = 0;
+        }
+        jumpToProgress(sceneStops[idx]);
+      });
+
+      nextSceneBtn.addEventListener("click", function () {
+        autoStartBgm();
+        let idx = sceneStops.length - 1;
+        for (let i = 0; i < sceneStops.length; i++) {
+          if (sceneStops[i] > targetP + 0.03) {
+            idx = i;
+            break;
+          }
+        }
+        jumpToProgress(sceneStops[idx]);
+      });
+
+      function animate(now) {
+        const dt = clamp((now - prevTime) / 1000, 0.001, 0.05);
+        prevTime = now;
+
+        const liveP = manualProgress !== null ? manualProgress : computeWindowScrollProgress();
+        targetP = clamp(liveP, 0, 1);
+        smoothP += (targetP - smoothP) * (1 - Math.exp(-10 * dt));
+        smoothP = clamp(smoothP, 0, 1);
+
+        renderPixelScene(smoothP, now / 1000, dt);
+
+        progressScrubber.value = String(Math.round(smoothP * 1000));
+        sceneReadout.textContent = Math.round(smoothP * 100) + "%";
+
+        for (let i = 0; i < sceneCards.length; i++) {
+          const w = sceneWindows[i];
+          const op = i === 0 && smoothP < 0.01 ? 1 : fadeWindow(smoothP, w[0], w[1], w[2], w[3]);
+          sceneCards[i].style.opacity = op.toFixed(3);
+          sceneCards[i].style.transform = "translateY(" + Math.round((1 - op) * 8) + "px)";
+        }
+
+        envelopeBtn.classList.toggle("active", smoothP >= 0.93 && !isLetterOpen);
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+
+      const letterModal = document.getElementById("letterModal");
+      const closeLetterBtn = document.getElementById("closeLetterBtn");
+      const openBoothBtn = document.getElementById("openBoothBtn");
+
+      function openLetterModal() {
+        autoStartBgm();
+        bgm.playSfx(76, 0.12, "triangle", 0.16);
+        isLetterOpen = true;
+        envelopeBtn.classList.remove("active");
+        letterModal.classList.add("open");
+        setTimeout(function () {
+          letterModal.classList.add("flap-opened");
+        }, 120);
+        setTimeout(function () {
+          letterModal.classList.add("letter-shown");
+        }, 320);
+      }
+
+      function closeLetterModal() {
+        letterModal.classList.remove("letter-shown");
+        setTimeout(function () {
+          letterModal.classList.remove("flap-opened");
+        }, 130);
+        setTimeout(function () {
+          letterModal.classList.remove("open");
+          isLetterOpen = false;
+        }, 260);
+      }
+
+      envelopeBtn.addEventListener("click", openLetterModal);
+      closeLetterBtn.addEventListener("click", closeLetterModal);
+
+      /* ============================================================
+         LIVE 3-SHOT VERTICAL STRIP PHOTOBOOTH (600 x 1800)
+         Preset frames from /frames + Photo Filters
+         ============================================================ */
+      const boothModal = document.getElementById("boothModal");
+      const boothToLetterBtn = document.getElementById("boothToLetterBtn");
+      const boothToStoryBtn = document.getElementById("boothToStoryBtn");
+
+      const cameraVideo = document.getElementById("cameraVideo");
+      const fallbackCamCanvas = document.getElementById("fallbackCamCanvas");
+      const fctx = fallbackCamCanvas.getContext("2d");
+
+      const countdownOverlay = document.getElementById("countdownOverlay");
+      const countdownSlotLabel = document.getElementById("countdownSlotLabel");
+      const countdownNum = document.getElementById("countdownNum");
+      const shutterFlash = document.getElementById("shutterFlash");
+      const boothStatus = document.getElementById("boothStatus");
+
+      const startStripBtn = document.getElementById("startStripBtn");
+      const retakeAllBtn = document.getElementById("retakeAllBtn");
+      const mirrorBtn = document.getElementById("mirrorBtn");
+      const switchCamBtn = document.getElementById("switchCamBtn");
+      const downloadStripBtn = document.getElementById("downloadStripBtn");
+      const frameHint = document.getElementById("frameHint");
+
+      const stripCanvas = document.getElementById("stripCanvas");
+      const sctx = stripCanvas.getContext("2d");
+      const retakeSlotBtns = Array.from(document.querySelectorAll("[data-retake]"));
+      const frameBtns = Array.from(document.querySelectorAll("[data-frame]"));
+      const filterBtns = Array.from(document.querySelectorAll("[data-filter]"));
+
+      const STRIP_W = 600;
+      const STRIP_H = 1800;
+      const SLOT_RECTS = [
+        { x: 32, y: 54,  w: 536, h: 406 },
+        { x: 32, y: 488, w: 536, h: 406 },
+        { x: 32, y: 922, w: 536, h: 406 }
+      ];
+
+      let activeStream = null;
+      let usingFallbackCam = false;
+      let fallbackRaf = null;
+      let facingMode = "user";
+      let isMirrored = true;
+      let isCapturing = false;
+      let customFrameImg = null;
+      let activeFrameName = "Default Cozy Pixel Frame";
+      let activeFilter = "none";
+      let activeFilterName = "Normal";
+      const capturedShots = [null, null, null];
+
+      function updateBoothHint() {
+        frameHint.textContent =
+          "Frame: " + activeFrameName + " • Filter: " + activeFilterName;
+      }
+
+      const offFallback = document.createElement("canvas");
+      offFallback.width = 160;
+      offFallback.height = 120;
+      const offFctx = offFallback.getContext("2d");
+
+      function drawFallbackLoop(now) {
+        if (!usingFallbackCam) return;
+        const t = now / 1000;
+        const bob = Math.round(Math.sin(t * 3) * 1.5);
+
+        offFctx.fillStyle = "#2b2442";
+        offFctx.fillRect(0, 0, 160, 120);
+        offFctx.fillStyle = "#3f345e";
+        offFctx.fillRect(0, 82, 160, 38);
+
+        offFctx.fillStyle = "#ffe896";
+        offFctx.fillRect(18, 16, 3, 3);
+        offFctx.fillRect(132, 22, 3, 3);
+        offFctx.fillRect(114, 14, 2, 2);
+
+        offFctx.fillStyle = "#c94a63";
+        offFctx.fillRect(54, 78 + bob, 52, 34);
+        offFctx.fillStyle = "#ffe1c4";
+        offFctx.fillRect(62, 42 + bob, 36, 34);
+        offFctx.fillStyle = "#3b2419";
+        offFctx.fillRect(58, 36 + bob, 44, 14);
+        offFctx.fillRect(56, 46 + bob, 8, 28);
+        offFctx.fillRect(96, 46 + bob, 8, 28);
+        offFctx.fillStyle = "#2b1d12";
+        offFctx.fillRect(70, 56 + bob, 4, 5);
+        offFctx.fillRect(86, 56 + bob, 4, 5);
+        offFctx.fillStyle = "#ff9cb8";
+        offFctx.fillRect(65, 62 + bob, 5, 3);
+        offFctx.fillRect(90, 62 + bob, 5, 3);
+        offFctx.fillStyle = "#8f2d41";
+        offFctx.fillRect(76, 65 + bob, 8, 2);
+        offFctx.fillStyle = "#f5c85b";
+        offFctx.fillRect(70, 29 + bob, 20, 7);
+        offFctx.fillRect(70, 25 + bob, 4, 4);
+        offFctx.fillRect(78, 24 + bob, 4, 5);
+        offFctx.fillRect(86, 25 + bob, 4, 4);
+
+        fctx.imageSmoothingEnabled = false;
+        fctx.clearRect(0, 0, fallbackCamCanvas.width, fallbackCamCanvas.height);
+        fctx.drawImage(offFallback, 0, 0, fallbackCamCanvas.width, fallbackCamCanvas.height);
+
+        fallbackRaf = requestAnimationFrame(drawFallbackLoop);
+      }
+
+      function enableFallback(msg) {
+        usingFallbackCam = true;
+        cameraVideo.style.display = "none";
+        fallbackCamCanvas.style.display = "block";
+        boothStatus.textContent = msg;
+        if (!fallbackRaf) {
+          fallbackRaf = requestAnimationFrame(drawFallbackLoop);
+        }
+      }
+
+      function stopCamera() {
+        if (activeStream) {
+          activeStream.getTracks().forEach(function (tr) {
+            tr.stop();
+          });
+          activeStream = null;
+        }
+        if (fallbackRaf) {
+          cancelAnimationFrame(fallbackRaf);
+          fallbackRaf = null;
+        }
+      }
+
+      async function startCamera() {
+        stopCamera();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          enableFallback("Kamera tidak tersedia — memakai placeholder pixel agar tetap bisa tes foto.");
+          return;
+        }
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: facingMode },
+            audio: false
+          });
+          usingFallbackCam = false;
+          cameraVideo.style.display = "block";
+          fallbackCamCanvas.style.display = "none";
+          cameraVideo.srcObject = activeStream;
+          await cameraVideo.play();
+          boothStatus.textContent = "Kamera aktif! Klik Start 3-Shot Strip (timer 5 detik/foto).";
+        } catch (_err) {
+          enableFallback("Izin kamera ditolak/tidak ditemukan — memakai placeholder pixel.");
+        }
+      }
+
+      function drawCoverToRect(ctx, source, sw, sh, rect, mirror) {
+        const srcAspect = sw / sh;
+        const dstAspect = rect.w / rect.h;
+        let sx = 0;
+        let sy = 0;
+        let cw = sw;
+        let ch = sh;
+
+        if (srcAspect > dstAspect) {
+          cw = sh * dstAspect;
+          sx = (sw - cw) / 2;
+        } else {
+          ch = sw / dstAspect;
+          sy = (sh - ch) / 2;
+        }
+
+        ctx.save();
+        ctx.filter = "none";
+        if (mirror) {
+          ctx.translate(rect.x + rect.w, rect.y);
+          ctx.scale(-1, 1);
+          ctx.drawImage(source, sx, sy, cw, ch, 0, 0, rect.w, rect.h);
+        } else {
+          ctx.drawImage(source, sx, sy, cw, ch, rect.x, rect.y, rect.w, rect.h);
+        }
+        ctx.restore();
+      }
+
+      function drawDefaultPixelFrame(ctx) {
+        ctx.strokeStyle = "#3b2618";
+        ctx.lineWidth = 14;
+        ctx.strokeRect(7, 7, STRIP_W - 14, STRIP_H - 14);
+
+        ctx.strokeStyle = "#9e6b43";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(18, 18, STRIP_W - 36, STRIP_H - 36);
+
+        SLOT_RECTS.forEach(function (r) {
+          ctx.strokeStyle = "#3b2618";
+          ctx.lineWidth = 6;
+          ctx.strokeRect(r.x - 3, r.y - 3, r.w + 6, r.h + 6);
+        });
+
+        ctx.fillStyle = "#c94a63";
+        ctx.fillRect(140, 12, 320, 34);
+        ctx.fillStyle = "#fff8ea";
+        ctx.font = 'bold 16px "Press Start 2P", monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("HAPPY 21ST!", STRIP_W / 2, 30);
+
+        function miniFlower(cx, cy, col) {
+          ctx.fillStyle = col;
+          ctx.fillRect(cx - 12, cy - 5, 24, 10);
+          ctx.fillRect(cx - 5, cy - 12, 10, 24);
+          ctx.fillStyle = "#ffe875";
+          ctx.fillRect(cx - 5, cy - 5, 10, 10);
+        }
+
+        miniFlower(68, 1520, "#ffd970");
+        miniFlower(STRIP_W - 68, 1520, "#cca8ff");
+        miniFlower(110, 1660, "#ff9cb8");
+        miniFlower(STRIP_W - 110, 1660, "#ff9cb8");
+
+        ctx.fillStyle = "#3b2618";
+        ctx.font = 'bold 26px "Press Start 2P", monospace';
+        ctx.fillText("SANDRA", STRIP_W / 2, 1520);
+        ctx.font = '14px "Press Start 2P", monospace';
+        ctx.fillStyle = "#6e472b";
+        ctx.fillText("JANUARY 8, 2006 • 21ST", STRIP_W / 2, 1580);
+      }
+
+      function renderStripComposite() {
+        sctx.fillStyle = "#fbf2db";
+        sctx.fillRect(0, 0, STRIP_W, STRIP_H);
+
+        SLOT_RECTS.forEach(function (r, idx) {
+          const shot = capturedShots[idx];
+          if (shot) {
+            sctx.save();
+            sctx.filter = activeFilter;
+            sctx.drawImage(shot, r.x, r.y, r.w, r.h);
+            sctx.restore();
+          } else {
+            sctx.fillStyle = "#e8d7b7";
+            sctx.fillRect(r.x, r.y, r.w, r.h);
+            sctx.fillStyle = "#8a6d4b";
+            sctx.font = '18px "Press Start 2P", monospace';
+            sctx.textAlign = "center";
+            sctx.textBaseline = "middle";
+            sctx.fillText("SHOT " + (idx + 1), r.x + r.w / 2, r.y + r.h / 2);
+          }
+        });
+
+        if (customFrameImg) {
+          sctx.drawImage(customFrameImg, 0, 0, STRIP_W, STRIP_H);
+        } else {
+          drawDefaultPixelFrame(sctx);
+        }
+      }
+
+      renderStripComposite();
+
+      function captureIntoSlot(slotIdx) {
+        const rect = SLOT_RECTS[slotIdx];
+        const off = document.createElement("canvas");
+        off.width = rect.w;
+        off.height = rect.h;
+        const octx = off.getContext("2d");
+
+        if (usingFallbackCam) {
+          drawCoverToRect(
+            octx,
+            fallbackCamCanvas,
+            fallbackCamCanvas.width,
+            fallbackCamCanvas.height,
+            { x: 0, y: 0, w: rect.w, h: rect.h },
+            isMirrored
+          );
+        } else if (cameraVideo.videoWidth > 0) {
+          drawCoverToRect(
+            octx,
+            cameraVideo,
+            cameraVideo.videoWidth,
+            cameraVideo.videoHeight,
+            { x: 0, y: 0, w: rect.w, h: rect.h },
+            isMirrored
+          );
+        }
+
+        capturedShots[slotIdx] = off;
+        renderStripComposite();
+
+        bgm.playSfx(84, 0.14, "square", 0.16);
+        shutterFlash.classList.add("flash");
+        setTimeout(function () {
+          shutterFlash.classList.remove("flash");
+        }, 140);
+      }
+
+      function sleep(ms) {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, ms);
+        });
+      }
+
+      function setBoothControlsDisabled(disabled) {
+        startStripBtn.disabled = disabled;
+        retakeAllBtn.disabled = disabled;
+        retakeSlotBtns.forEach(function (btn) {
+          btn.disabled = disabled;
+        });
+      }
+
+      async function countdownAndSnap(slotIdx) {
+        countdownOverlay.classList.add("active");
+        countdownSlotLabel.textContent = "PHOTO " + (slotIdx + 1) + " / 3";
+
+        for (let sec = 5; sec >= 1; sec--) {
+          countdownNum.textContent = String(sec);
+          bgm.playSfx(sec === 1 ? 79 : 72, 0.08, "square", 0.12);
+          await sleep(1000);
+        }
+
+        countdownOverlay.classList.remove("active");
+        captureIntoSlot(slotIdx);
+      }
+
+      async function runCaptureSequence(indices) {
+        if (isCapturing) return;
+        isCapturing = true;
+        setBoothControlsDisabled(true);
+
+        for (let i = 0; i < indices.length; i++) {
+          const idx = indices[i];
+          boothStatus.textContent = "Bersiap untuk Foto #" + (idx + 1) + " (timer 5 detik)...";
+          await countdownAndSnap(idx);
+          if (i < indices.length - 1) {
+            await sleep(500);
+          }
+        }
+
+        boothStatus.textContent = "Selesai! Ganti frame/filter, Retake per slot, atau Download PNG.";
+        setBoothControlsDisabled(false);
+        isCapturing = false;
+      }
+
+      openBoothBtn.addEventListener("click", function () {
+        autoStartBgm();
+        letterModal.classList.remove("open", "letter-shown", "flap-opened");
+        isLetterOpen = false;
+        boothModal.classList.add("open");
+        startCamera();
+      });
+
+      boothToLetterBtn.addEventListener("click", function () {
+        if (isCapturing) return;
+        stopCamera();
+        boothModal.classList.remove("open");
+        openLetterModal();
+      });
+
+      boothToStoryBtn.addEventListener("click", function () {
+        if (isCapturing) return;
+        stopCamera();
+        boothModal.classList.remove("open");
+      });
+
+      startStripBtn.addEventListener("click", function () {
+        runCaptureSequence([0, 1, 2]);
+      });
+
+      retakeAllBtn.addEventListener("click", function () {
+        capturedShots[0] = null;
+        capturedShots[1] = null;
+        capturedShots[2] = null;
+        renderStripComposite();
+        runCaptureSequence([0, 1, 2]);
+      });
+
+      retakeSlotBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const idx = Number(btn.dataset.retake);
+          runCaptureSequence([idx]);
+        });
+      });
+
+      mirrorBtn.addEventListener("click", function () {
+        isMirrored = !isMirrored;
+        cameraVideo.classList.toggle("mirrored", isMirrored);
+        mirrorBtn.textContent = isMirrored ? "Mirror: ON" : "Mirror: OFF";
+      });
+
+      switchCamBtn.addEventListener("click", function () {
+        facingMode = facingMode === "user" ? "environment" : "user";
+        startCamera();
+      });
+
+      frameBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          frameBtns.forEach(function (b) {
+            b.classList.remove("active-option");
+          });
+          btn.classList.add("active-option");
+
+          const src = btn.dataset.frame;
+          if (src === "default") {
+            customFrameImg = null;
+            activeFrameName = "Default Cozy Pixel Frame";
+            renderStripComposite();
+            updateBoothHint();
+            return;
+          }
+
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = function () {
+            customFrameImg = img;
+            activeFrameName = btn.textContent.trim();
+            renderStripComposite();
+            updateBoothHint();
+          };
+          img.onerror = function () {
+            customFrameImg = null;
+            activeFrameName = "Default (gagal memuat " + src + ")";
+            renderStripComposite();
+            updateBoothHint();
+          };
+          img.src = src;
+        });
+      });
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          filterBtns.forEach(function (b) {
+            b.classList.remove("active-option");
+          });
+          btn.classList.add("active-option");
+
+          activeFilter = btn.dataset.filter;
+          activeFilterName = btn.textContent.trim();
+          cameraVideo.style.filter = activeFilter;
+          fallbackCamCanvas.style.filter = activeFilter;
+          renderStripComposite();
+          updateBoothHint();
+        });
+      });
+
+      downloadStripBtn.addEventListener("click", function () {
+        renderStripComposite();
+        const link = document.createElement("a");
+        link.download = "sandra-21st-photostrip.png";
+        link.href = stripCanvas.toDataURL("image/png");
+        link.click();
+      });
+    })();
+  </script>
+</body>
+</html>
